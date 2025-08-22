@@ -25,6 +25,8 @@ esp_err_t i2c_write_buf(uint8_t i2c_master_port, uint8_t address, uint8_t comman
 uint8_t   i2c_read_byte(uint8_t i2c_master_port, uint8_t address, uint8_t command);
 uint16_t  i2c_read_short(uint8_t i2c_master_port, uint8_t address, uint8_t command);
 esp_err_t i2c_read_buf(uint8_t i2c_master_port, uint8_t address, uint8_t command, uint8_t *buffer, uint8_t len);
+esp_err_t i2c_read_byte_optimized(uint8_t i2c_master_port, uint8_t address, uint8_t command, uint8_t *data);
+esp_err_t i2c_read_buf_optimized(uint8_t i2c_master_port, uint8_t address, uint8_t command, uint8_t *buffer, uint8_t len);
 
 #endif
 

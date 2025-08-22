@@ -1,0 +1,13 @@
+# Target labels
+ bootloader
+# Source files and their labels
+/home/rajeev/Documents/ESP32_Node/build/CMakeFiles/bootloader
+/home/rajeev/Documents/ESP32_Node/build/CMakeFiles/bootloader.rule
+/home/rajeev/Documents/ESP32_Node/build/CMakeFiles/bootloader-complete.rule
+/home/rajeev/Documents/ESP32_Node/build/bootloader-prefix/src/bootloader-stamp/bootloader-build.rule
+/home/rajeev/Documents/ESP32_Node/build/bootloader-prefix/src/bootloader-stamp/bootloader-configure.rule
+/home/rajeev/Documents/ESP32_Node/build/bootloader-prefix/src/bootloader-stamp/bootloader-download.rule
+/home/rajeev/Documents/ESP32_Node/build/bootloader-prefix/src/bootloader-stamp/bootloader-install.rule
+/home/rajeev/Documents/ESP32_Node/build/bootloader-prefix/src/bootloader-stamp/bootloader-mkdir.rule
+/home/rajeev/Documents/ESP32_Node/build/bootloader-prefix/src/bootloader-stamp/bootloader-patch.rule
+/home/rajeev/Documents/ESP32_Node/build/bootloader-prefix/src/bootloader-stamp/bootloader-update.rule

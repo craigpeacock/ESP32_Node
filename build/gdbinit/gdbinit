@@ -1,0 +1,2 @@
+source /home/rajeev/Documents/ESP32_Node/build/gdbinit/symbols
+source /home/rajeev/Documents/ESP32_Node/build/gdbinit/connect

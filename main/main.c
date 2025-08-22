@@ -19,62 +19,101 @@
  */
 
 #include "freertos/FreeRTOS.h"
-#include "esp_wifi.h"
+
+#include "esp_log.h"
 #include "esp_system.h"
 #include "esp_event.h"
 #include "nvs_flash.h"
 #include "driver/gpio.h"
-#include "wifi.h"
-#include "mqtt_client.h"
-#include "mqtt.h"
 #include "i2c.h"
-#include "bme280.h"
-#include "ina226.h"
-#include "ina228.h"
 #include "adxl345.h"
+#include "Pm.h"
+
+static const char *TAG = "MAIN";
+adxl345_data_t data;
+
+// TaskHandle_t adxl345_task_handle = NULL;
+
+#define ADXL345_INT_PIN 17 // Choose your interrupt pin
+bool interupt_flag = false;
+
+// Interrupt handler
+static void IRAM_ATTR adxl345_interrupt_handler(void *arg)
+{
+	interupt_flag = true;
+}
+
+void setup_gpio_interrupt(void)
+{
+	gpio_config_t io_conf = {
+		.pin_bit_mask = (1ULL << ADXL345_INT_PIN),
+		.mode = GPIO_MODE_INPUT,
+		.pull_up_en = GPIO_PULLUP_ENABLE,
+		.pull_down_en = GPIO_PULLDOWN_DISABLE,
+		.intr_type = GPIO_INTR_POSEDGE // as per dibin's schematic the pins are PO edge
+	};
+
+	gpio_config(&io_conf);
+	gpio_install_isr_service(0);
+	gpio_isr_handler_add(ADXL345_INT_PIN, adxl345_interrupt_handler, NULL);
+}
+
+void adxl345_handle_interrupt(uint8_t i2c_master_port)
+{
+	uint8_t int_source = i2c_read_byte(i2c_master_port, ADXL345_SLAVE_ADDRESS, ADXL345_INT_SOURCE);
+
+	printf("Interrupt Source: 0x%02X\n", int_source);
+
+	if (int_source & ACTIVITY)
+	{
+		printf("Activity detected!\n");
+	}
+
+	if (int_source & INACTIVITY)
+	{
+		printf("Inactivity detected!\n");
+	}
+
+	if (int_source & DATA_READY)
+	{
+		printf("New data ready!\n");
+	}
+
+}
 
 void app_main(void)
 {
-	char buffer[80];
+	i2c_init(I2C_CONTROLLER_1, 16, 7);
 
-	printf("BMP280/BME280 Pressure/Humidity/Temperature Sensor Example\r\n");
+	// Initialize ADXL345
+	adxl345_init(I2C_CONTROLLER_1);
 
-	wifi_station_init();
-	esp_mqtt_client_handle_t client = mqtt_init();
+	adxl345_setup_activity_interrupt(I2C_CONTROLLER_1, 8, ACT_X_EN);
 
-	i2c_init(I2C_CONTROLLER_0, 25, 26);
-	bme280_init(I2C_CONTROLLER_0);
+	// Optional: Setup inactivity interrupt (threshold = 4, time = 5 seconds)
+	// adxl345_setup_inactivity_interrupt(I2C_CONTROLLER_1, 4, 5);
 
-	i2c_init(I2C_CONTROLLER_1, 22, 23);
-	ina228_init(I2C_CONTROLLER_1);
-	//ina226_init(I2C_CONTROLLER_1);
-	//adxl345_init(I2C_CONTROLLER_1);
+	setup_gpio_interrupt();
+	// adxl345_power_down(I2C_CONTROLLER_1); 
 
-	while (true) {
+	while (1)
+	{
 
-		//printf("Voltage         = %.03f V", ina228_voltage(I2C_CONTROLLER_1));
-		//printf("Die Temperature = %.01f degC", ina228_dietemp(I2C_CONTROLLER_1));
-		//printf("Shunt Voltage   = %.03f mV\r\n", ina228_shuntvoltage(I2C_CONTROLLER_1));
-		//printf("Current         = %.03f A\r\n", ina228_current(I2C_CONTROLLER_1));
-		//printf("Power           = %.03f W\r\n", ina228_power(I2C_CONTROLLER_1));
-		//printf("Energy          = %.05f Wh\r\n", ina228_energy(I2C_CONTROLLER_1) / 3600);
-		//printf("Charge          = %.05f Ah\r\n", ina228_charge(I2C_CONTROLLER_1) / 3600);
-		//printf("\r\n");
+	//	init_adc();
+	//	BatteryPercentage();
 
-		//printf("Temperature     = %.02f degC\r\n", bme280_temp(I2C_CONTROLLER_0));
-		//printf("Pressure        = %.02f hPa\r\n",bme280_pressure(I2C_CONTROLLER_0));
+		vTaskDelay(pdMS_TO_TICKS(1000));
 
-		sprintf(buffer, "{\"Temperature\":%.02f,\"Pressure\":%.02f}", bme280_temp(I2C_CONTROLLER_0), bme280_pressure(I2C_CONTROLLER_0));
-		mqtt_pub(client, "home/temp", buffer);
+		if (interupt_flag)
+		{
+			adxl345_handle_interrupt(I2C_CONTROLLER_1);
 
-		//printf("Voltage         = %.02f V, ", ina226_voltage(I2C_CONTROLLER_1));
-		//printf("Current         = %.02f A, ", ina226_current(I2C_CONTROLLER_1));
-		//printf("Power           = %.02f W\r\n", ina226_power(I2C_CONTROLLER_1));
+			adxl345_data_t data;
 
-		//printf("X Axis          = %3d, ", adxl345_read_x(I2C_CONTROLLER_1));
-		//printf("Y Axis          = %3d, ", adxl345_read_y(I2C_CONTROLLER_1));
-		//printf("Z Axis          = %3d\r\n", adxl345_read_z(I2C_CONTROLLER_1));
-
-		vTaskDelay(30000);
+			if (adxl345_read_axes_optimized(I2C_CONTROLLER_1, &data) == ESP_OK)
+			{
+				printf("Current values - X: %d, Y: %d, Z: %d\n", data.x, data.y, data.z);
+			}
+		}
 	}
 }

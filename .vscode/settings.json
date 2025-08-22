@@ -1,0 +1,16 @@
+{
+  "idf.flashType": "UART",
+  "idf.port": "/dev/ttyUSB0",
+  "idf.openOcdConfigs": [
+    "board/esp32s3-bridge.cfg"
+  ],
+  "idf.customExtraVars": {
+    "IDF_TARGET": "esp32s3"
+  },
+  "files.associations": {
+    "adxl345.h": "c"
+  },
+  "idf.espIdfPath": "/home/rajeev/esp/v5.4.1/esp-idf",
+  "idf.toolsPath": "/home/rajeev/.espressif",
+  "idf.pythonInstallPath": "/usr/bin/python3"
+}
